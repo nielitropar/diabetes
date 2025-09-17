@@ -363,7 +363,7 @@ MODEL_FILE = MODEL_DIR / "diabetes.sav"
 SCALER_FILE = MODEL_DIR / "scaler.sav"
 MEDIANS_FILE = MODEL_DIR / "medians.sav"
 
-HF_USERNAME = "LovnishVerma"
+HF_USERNAME = "nielitropar"
 DATASET_REPO = f"{HF_USERNAME}/diabetes-logs"
 HF_TOKEN = os.getenv("HF_TOKEN")
 
@@ -892,7 +892,6 @@ def main():
                 st.plotly_chart(fig_pie, use_container_width=True,
                                 config={'displayModeBar': False})
 
-
         with col2:
             st.markdown("#### 📈 Age vs Risk Analysis")
             if len(logs_df) > 5:  # Only show if we have enough data
@@ -1075,7 +1074,7 @@ def main():
         </p>
         <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
             <p style="font-size: 0.9rem; color: rgba(255,255,255,0.8);">
-                © 2025 <strong>Lovnish Verma</strong> | NIELIT Chandigarh
+                © 2025 <strong>NIELIT Chandigarh</strong>
             </p>
             <p style="font-size: 0.7rem; color: rgba(255,255,255,0.5); margin-top: 0.5rem;">
                 Developed with ❤️ using Streamlit & Machine Learning
