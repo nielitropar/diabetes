@@ -348,7 +348,7 @@ copies or substantial portions of the Software.
 
 ### 🌟 **Star this project if you found it helpful!** 
 
-*Built with ❤️ by Lovnish Verma at NIELIT Chandigarh*
+*Built with ❤️ by NIELIT Chandigarh*
 
 **🔗 [Visit Live Application](https://nielitropar-diabetes.hf.space/) | 📊 [View Analytics](https://huggingface.co/datasets/nielitropar/diabetes-logs)**
 
