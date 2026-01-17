@@ -20,9 +20,9 @@ import plotly.graph_objects as go
 import plotly.express as px
 from huggingface_hub import HfApi, hf_hub_download, create_repo
 
-
+# -----------------------------------------------------------------------------
 # 1. Page Configuration
-
+# -----------------------------------------------------------------------------
 
 st.set_page_config(
     page_title="NIELIT Diabetes Assessment v1.0",
@@ -31,9 +31,9 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-
+# -----------------------------------------------------------------------------
 # 2. CSS Styling (Enterprise Grade & Mobile Responsive)
-
+# -----------------------------------------------------------------------------
 
 st.markdown("""
 <style>
@@ -156,9 +156,9 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-
+# -----------------------------------------------------------------------------
 # 3. Backend Logic (Timezone Aware)
-
+# -----------------------------------------------------------------------------
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -287,9 +287,9 @@ def log_prediction_remote_only(name: str, inputs: dict, prediction: bool, probab
     except Exception:
         pass
 
-
+# -----------------------------------------------------------------------------
 # 4. Visualization Components
-
+# -----------------------------------------------------------------------------
 
 def create_gauge_chart(probability):
     fig = go.Figure(go.Indicator(
@@ -334,9 +334,9 @@ def create_feature_chart():
     )
     return fig
 
-
+# -----------------------------------------------------------------------------
 # 5. Main Application Logic
-
+# -----------------------------------------------------------------------------
 
 def main():
     if "repo_setup" not in st.session_state:
@@ -350,7 +350,7 @@ def main():
     <div class="header-container">
         <span style="background:#0F52BA; color:white; padding:4px 12px; border-radius:20px; font-size:0.75rem; font-weight:600;">CLINICAL AI DEMO v1.0</span>
         <h1 class="header-title" style="margin-top:0.5rem;">Diabetes Risk Assessment</h1>
-        <p style="color: #6B7280; margin: 0.5rem 0 0 0;">NIELIT Ropar • Classification Example</p>
+        <p style="color: #6B7280; margin: 0.5rem 0 0 0;">NIELIT Ropar • Professional Decision Support System</p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -506,7 +506,8 @@ def main():
                             ),
                         },
                         use_container_width=True,
-                        hide_index=True
+                        hide_index=True,
+                        height=350  # <--- FIXED: Added fixed height to stop shaking loop
                     )
 
     # Footer
