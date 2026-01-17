@@ -1,6 +1,7 @@
 """
 NIELIT Ropar - Professional Diabetes Risk Assessment System
-Classification Demo - 2026
+Classification Demo - Release v1.0
+Target Dataset: PIMA Indian Diabetes Dataset
 """
 
 import os
@@ -9,6 +10,7 @@ import tempfile
 import logging
 from datetime import datetime
 from pathlib import Path
+import pytz  # Added for Timezone management
 
 import streamlit as st
 import pandas as pd
@@ -18,20 +20,20 @@ import plotly.graph_objects as go
 import plotly.express as px
 from huggingface_hub import HfApi, hf_hub_download, create_repo
 
-# -----------------------------------------------------------------------------
+
 # 1. Page Configuration
-# -----------------------------------------------------------------------------
+
 
 st.set_page_config(
-    page_title="NIELIT Diabetes Assessment",
+    page_title="NIELIT Diabetes Assessment v1.0",
     page_icon="🏥",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
-# -----------------------------------------------------------------------------
-# 2. CSS Styling (Fixed for Mobile & Dark Mode)
-# -----------------------------------------------------------------------------
+
+# 2. CSS Styling (Enterprise Grade & Mobile Responsive)
+
 
 st.markdown("""
 <style>
@@ -154,21 +156,22 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# -----------------------------------------------------------------------------
-# 3. Backend Logic (Unchanged)
-# -----------------------------------------------------------------------------
+
+# 3. Backend Logic (Timezone Aware)
+
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 
+# Constants
 MODEL_DIR = Path("models")
 MODEL_FILE = MODEL_DIR / "diabetes.sav"
 SCALER_FILE = MODEL_DIR / "scaler.sav"
 MEDIANS_FILE = MODEL_DIR / "medians.sav"
-
 HF_USERNAME = "nielitropar"
 DATASET_REPO = f"{HF_USERNAME}/diabetes-logs"
 HF_TOKEN = os.getenv("HF_TOKEN")
+IST = pytz.timezone('Asia/Kolkata') # Define Timezone
 
 def ensure_dataset_repo():
     try:
@@ -209,7 +212,7 @@ def upload_merged_logs(tmp_csv_path: str):
         repo_id=DATASET_REPO,
         repo_type="dataset",
         token=HF_TOKEN,
-        commit_message=f"Update logs {datetime.utcnow().isoformat()}",
+        commit_message=f"Update logs {datetime.now(IST).isoformat()}",
         create_pr=False,
     )
 
@@ -254,8 +257,12 @@ def predict_diabetes(model, scaler, medians, pregnancies, glucose, bloodpressure
 
 def log_prediction_remote_only(name: str, inputs: dict, prediction: bool, probability: float):
     logs = fetch_remote_logs_via_api(retries=2, delay=0.3)
+    
+    # Generate Timestamp in IST
+    timestamp_ist = datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S")
+    
     new_row = {
-        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "timestamp": timestamp_ist,
         "name": name or "Anonymous",
         "pregnancies": inputs.get("pregnancies"),
         "glucose": inputs.get("glucose"),
@@ -280,9 +287,9 @@ def log_prediction_remote_only(name: str, inputs: dict, prediction: bool, probab
     except Exception:
         pass
 
-# -----------------------------------------------------------------------------
-# 4. Visualization
-# -----------------------------------------------------------------------------
+
+# 4. Visualization Components
+
 
 def create_gauge_chart(probability):
     fig = go.Figure(go.Indicator(
@@ -327,9 +334,9 @@ def create_feature_chart():
     )
     return fig
 
-# -----------------------------------------------------------------------------
-# 5. Main UI
-# -----------------------------------------------------------------------------
+
+# 5. Main Application Logic
+
 
 def main():
     if "repo_setup" not in st.session_state:
@@ -341,9 +348,9 @@ def main():
     # Header
     st.markdown("""
     <div class="header-container">
-        <span style="background:#0F52BA; color:white; padding:4px 12px; border-radius:20px; font-size:0.75rem; font-weight:600;">CLINICAL AI DEMO</span>
+        <span style="background:#0F52BA; color:white; padding:4px 12px; border-radius:20px; font-size:0.75rem; font-weight:600;">CLINICAL AI DEMO v1.0</span>
         <h1 class="header-title" style="margin-top:0.5rem;">Diabetes Risk Assessment</h1>
-        <p style="color: #6B7280; margin: 0.5rem 0 0 0;">NIELIT Ropar • Professional Decision Support System</p>
+        <p style="color: #6B7280; margin: 0.5rem 0 0 0;">NIELIT Ropar • Classification Example</p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -430,12 +437,12 @@ def main():
                 <h2 style="margin:0; font-size: 1.5rem; font-weight: 700;">{risk_text}</h2>
                 <div style="font-size: 1.2rem; opacity: 0.9; margin-top: 0.5rem;">Score: {prob:.1f}%</div>
                 <div style="font-size: 0.85rem; opacity: 0.8; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 0.5rem;">
-                    Patient: {patient_name or 'N/A'}
+                    Patient: {patient_name or 'N/A'} • {datetime.now(IST).strftime('%d %b, %H:%M')}
                 </div>
             </div>
             """, unsafe_allow_html=True)
             
-            # Tabs for Charts
+            # Charts
             st.markdown('<div class="content-card" style="margin-top: 1.5rem;">', unsafe_allow_html=True)
             t1, t2 = st.tabs(["Visualization", "Guidance"])
             with t1:
@@ -459,18 +466,45 @@ def main():
             </div>
             """, unsafe_allow_html=True)
 
-            # Table Fix: Separating Header from Table to stop shaking
+            # PROFESSIONAL TABLE UPDATE
             if not logs_df.empty:
-                # 1. The Header Card
-                st.markdown('<div class="content-card" style="margin-bottom: 0;"><h3 style="margin:0; font-size:1.1rem; color:#111827;">📈 Recent Activity</h3></div>', unsafe_allow_html=True)
+                # 1. Header
+                st.markdown('<div class="content-card" style="margin-bottom: 0;"><h3 style="margin:0; font-size:1.1rem; color:#111827;">📈 Recent Activity (IST)</h3></div>', unsafe_allow_html=True)
                 
-                # 2. The Table (Outside the card, or in a clean container)
-                # We use a white container to match the card look, but avoid the padding conflict
+                # 2. Data Preparation
                 with st.container():
-                    display_cols = ['timestamp', 'age', 'glucose', 'prediction', 'probability']
-                    # Using standard dataframe without forced container width conflict
+                    # Create clean copy
+                    display_df = logs_df.copy()
+                    
+                    # Convert columns for better sorting/display
+                    display_df['timestamp'] = pd.to_datetime(display_df['timestamp'], errors='coerce')
+                    # Convert probability "95.5%" string to float 95.5 for progress bar
+                    display_df['prob_float'] = display_df['probability'].str.replace('%', '').astype(float)
+                    
+                    # Map Prediction to pretty text
+                    display_df['Risk Status'] = display_df['prediction'].map({
+                        'Positive': 'High Risk ⚠️', 
+                        'Negative': 'Low Risk ✅'
+                    })
+
+                    # Select & Order Columns
+                    final_df = display_df[['timestamp', 'name', 'age', 'Risk Status', 'prob_float']].sort_values("timestamp", ascending=False).head(10)
+
+                    # 3. Enterprise Data Grid
                     st.dataframe(
-                        logs_df[display_cols].sort_values("timestamp", ascending=False).head(5),
+                        final_df,
+                        column_config={
+                            "timestamp": st.column_config.DatetimeColumn("Date (IST)", format="D MMM, HH:mm"),
+                            "name": st.column_config.TextColumn("Patient Name"),
+                            "age": st.column_config.NumberColumn("Age"),
+                            "Risk Status": st.column_config.TextColumn("Risk Profile"),
+                            "prob_float": st.column_config.ProgressColumn(
+                                "Risk Score", 
+                                format="%.1f%%", 
+                                min_value=0, 
+                                max_value=100,
+                            ),
+                        },
                         use_container_width=True,
                         hide_index=True
                     )
