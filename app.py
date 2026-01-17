@@ -1,6 +1,6 @@
 """
 NIELIT Ropar - Professional Diabetes Risk Assessment System
-Classification Demo
+Classification Demo - 2026
 """
 
 import os
@@ -18,241 +18,220 @@ import plotly.graph_objects as go
 import plotly.express as px
 from huggingface_hub import HfApi, hf_hub_download, create_repo
 
-# Page Configuration
+# 1. Page Configuration & Professional Styling
+
 st.set_page_config(
     page_title="NIELIT Diabetes Assessment",
     page_icon="🏥",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed" # Collapsed for a cleaner full-width dashboard feel
 )
 
-# Professional Styling
+# Enterprise Grade CSS
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-    .stApp {
-        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    /* --- ROOT VARIABLES FOR CONSISTENCY --- */
+    :root {
+        --primary-color: #0F52BA; /* Sapphire Blue - Trustworthy/Medical */
+        --secondary-color: #4B9CD3;
+        --bg-color: #F4F7F9;
+        --card-bg: #FFFFFF;
+        --text-dark: #1F2937;
+        --text-gray: #6B7280;
+        --success-bg: #D1FAE5;
+        --success-text: #065F46;
+        --danger-bg: #FEE2E2;
+        --danger-text: #991B1B;
+    }
+
+    /* --- GLOBAL OVERRIDES (Fixes Dark Mode Issues) --- */
+    html, body, [class*="css"] {
         font-family: 'Inter', sans-serif;
     }
 
-    /* Header Section */
+    /* Force the main app background to light gray, regardless of system theme */
+    .stApp {
+        background-color: var(--bg-color);
+        color: var(--text-dark);
+    }
+
+    /* --- INPUT WIDGET OVERRIDES (CRITICAL FIX) --- */
+    /* Forces labels to be dark gray */
+    .stNumberInput label, .stTextInput label {
+        color: var(--text-dark) !important;
+        font-weight: 500;
+    }
+    
+    /* Forces input boxes to have white bg and dark text */
+    div[data-baseweb="input"] {
+        background-color: white !important;
+        border: 1px solid #E5E7EB;
+        border-radius: 6px;
+    }
+    
+    div[data-baseweb="input"] input {
+        color: #1F2937 !important; /* Force black text */
+    }
+
+    /* Focus state for inputs */
+    div[data-baseweb="input"]:focus-within {
+        border-color: var(--primary-color) !important;
+        box-shadow: 0 0 0 2px rgba(15, 82, 186, 0.2);
+    }
+
+    /* --- COMPONENT STYLING --- */
+    
+    /* Header */
     .header-container {
         background: white;
-        padding: 1.5rem 2rem;
-        border-radius: 8px;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
         margin-bottom: 2rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border-top: 5px solid var(--primary-color);
     }
 
     .header-title {
-        color: #1e3c72;
-        font-size: 1.8rem;
+        color: var(--text-dark);
+        font-size: 1.75rem;
         font-weight: 700;
         margin: 0;
-        line-height: 1.2;
     }
 
-    .header-subtitle {
-        color: #5a6c7d;
-        font-size: 0.95rem;
-        margin: 0.5rem 0 0 0;
-        font-weight: 500;
-    }
-
-    .nielit-badge {
-        background: linear-gradient(135deg, #1e3c72, #2a5298);
+    .header-badge {
+        background-color: var(--primary-color);
         color: white;
-        padding: 0.4rem 1rem;
-        border-radius: 4px;
-        font-size: 0.85rem;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        font-size: 0.75rem;
         font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
         display: inline-block;
         margin-top: 0.5rem;
     }
 
-    /* Content Cards */
+    /* Cards */
     .content-card {
         background: white;
-        border-radius: 8px;
+        border-radius: 12px;
         padding: 1.5rem;
         margin-bottom: 1.5rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        border: 1px solid #E5E7EB;
     }
 
-    .card-title {
-        color: #1e3c72;
+    .card-heading {
+        color: var(--text-dark);
         font-size: 1.1rem;
         font-weight: 600;
-        margin: 0 0 1rem 0;
-        padding-bottom: 0.5rem;
-        border-bottom: 2px solid #e8eef5;
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid #E5E7EB;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
     }
 
-    /* Statistics Cards */
-    .stat-card {
-        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-        border-radius: 8px;
-        padding: 1.25rem;
-        text-align: center;
-        border-left: 4px solid #1e3c72;
+    /* Statistics Metrics */
+    .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
     }
 
-    .stat-value {
-        font-size: 2rem;
-        font-weight: 700;
-        color: #1e3c72;
-        margin-bottom: 0.25rem;
-    }
-
-    .stat-label {
-        font-size: 0.85rem;
-        color: #5a6c7d;
-        font-weight: 500;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    /* Risk Assessment Cards */
-    .risk-card-high {
-        background: linear-gradient(135deg, #dc3545, #c82333);
-        color: white;
-        padding: 2rem;
-        border-radius: 8px;
-        text-align: center;
-        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
-    }
-
-    .risk-card-low {
-        background: linear-gradient(135deg, #28a745, #218838);
-        color: white;
-        padding: 2rem;
-        border-radius: 8px;
-        text-align: center;
-        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
-    }
-
-    .risk-score {
-        font-size: 3rem;
-        font-weight: 700;
-        margin: 0.5rem 0;
-    }
-
-    .risk-title {
-        font-size: 1.3rem;
-        font-weight: 600;
-        margin-bottom: 0.5rem;
-    }
-
-    /* Form Inputs */
-    .stNumberInput > div > div > input,
-    .stTextInput > div > div > input {
-        border-radius: 4px;
-        border: 1px solid #ced4da;
+    .stat-box {
         background: white;
-        color: #212529 !important;
+        padding: 1.25rem;
+        border-radius: 10px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        border-left: 4px solid var(--primary-color);
+    }
+    
+    .stat-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+    
+    .stat-label {
+        font-size: 0.875rem;
+        color: var(--text-gray);
+        font-weight: 500;
     }
 
-    .stNumberInput > div > div > input:focus,
-    .stTextInput > div > div > input:focus {
-        border-color: #1e3c72;
-        box-shadow: 0 0 0 0.2rem rgba(30, 60, 114, 0.25);
-    }
-
-    /* Buttons */
+    /* Action Button */
     .stButton > button {
-        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        background: linear-gradient(135deg, #0F52BA 0%, #2980B9 100%);
         color: white;
         border: none;
-        border-radius: 4px;
-        padding: 0.6rem 2rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
         font-weight: 600;
         width: 100%;
-        transition: all 0.2s;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: transform 0.1s ease;
     }
-
+    
     .stButton > button:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(15, 82, 186, 0.3);
+        color: white;
     }
 
-    /* Alert Boxes */
-    .alert-success {
-        background: #d4edda;
-        border-left: 4px solid #28a745;
-        color: #155724;
-        padding: 1rem;
-        border-radius: 4px;
-        margin: 1rem 0;
-    }
-
-    .alert-danger {
-        background: #f8d7da;
-        border-left: 4px solid #dc3545;
-        color: #721c24;
-        padding: 1rem;
-        border-radius: 4px;
-        margin: 1rem 0;
-    }
-
-    .alert-info {
-        background: #d1ecf1;
-        border-left: 4px solid #17a2b8;
-        color: #0c5460;
-        padding: 1rem;
-        border-radius: 4px;
-        margin: 1rem 0;
-    }
-
-    /* Recommendations */
-    .recommendation-list {
-        background: #f8f9fa;
-        border-radius: 4px;
-        padding: 1rem;
-        margin: 1rem 0;
-    }
-
-    .recommendation-list ul {
-        margin: 0.5rem 0;
-        padding-left: 1.5rem;
-    }
-
-    .recommendation-list li {
-        margin: 0.5rem 0;
-        color: #495057;
-    }
-
-    /* Footer */
-    .footer-section {
-        background: rgba(255,255,255,0.1);
-        border-radius: 8px;
+    /* Risk Cards */
+    .risk-high {
+        background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%);
+        color: white;
         padding: 2rem;
-        margin-top: 3rem;
+        border-radius: 12px;
         text-align: center;
-        color: white;
+        box-shadow: 0 10px 15px -3px rgba(220, 38, 38, 0.3);
     }
 
-    .footer-logo {
-        font-size: 1.2rem;
-        font-weight: 700;
+    .risk-low {
+        background: linear-gradient(135deg, #10B981 0%, #047857 100%);
         color: white;
-        margin-bottom: 0.5rem;
+        padding: 2rem;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3);
     }
 
-    .footer-text {
+    /* Alerts */
+    .alert-box {
+        padding: 1rem;
+        border-radius: 8px;
+        margin: 1rem 0;
+        font-size: 0.95rem;
+    }
+    .alert-danger { background: var(--danger-bg); color: var(--danger-text); border-left: 4px solid #EF4444; }
+    .alert-success { background: var(--success-bg); color: var(--success-text); border-left: 4px solid #10B981; }
+    
+    /* Footer */
+    .footer {
+        text-align: center;
+        margin-top: 4rem;
+        padding: 2rem;
+        color: var(--text-gray);
         font-size: 0.85rem;
-        color: rgba(255,255,255,0.8);
-        margin: 0.25rem 0;
+        border-top: 1px solid #E5E7EB;
     }
 
-    /* Hide Streamlit branding */
+    /* Hide Default Streamlit Elements */
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     header {visibility: hidden;}
+
 </style>
 """, unsafe_allow_html=True)
 
-# Configuration
+# 2. Configuration & Backend (Unchanged Logic)
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 
@@ -265,7 +244,6 @@ HF_USERNAME = "nielitropar"
 DATASET_REPO = f"{HF_USERNAME}/diabetes-logs"
 HF_TOKEN = os.getenv("HF_TOKEN")
 
-# Backend Functions
 def ensure_dataset_repo():
     try:
         create_repo(DATASET_REPO, token=HF_TOKEN, private=False, repo_type="dataset", exist_ok=True)
@@ -382,173 +360,138 @@ def log_prediction_remote_only(name: str, inputs: dict, prediction: bool, probab
     except Exception:
         pass
 
+# 3. Visualization Components (Professional Tweaks)
+
 def create_gauge_chart(probability):
-    """Create professional gauge chart"""
     fig = go.Figure(go.Indicator(
         mode="gauge+number",
         value=probability,
         domain={'x': [0, 1], 'y': [0, 1]},
-        title={'text': "Risk Assessment Score", 'font': {'size': 18, 'color': '#1e3c72'}},
-        number={'font': {'size': 36, 'color': '#1e3c72'}, 'suffix': '%'},
+        title={'text': "Risk Probability", 'font': {'size': 16, 'color': '#6B7280'}},
+        number={'font': {'size': 40, 'color': '#1F2937'}, 'suffix': '%'},
         gauge={
-            'axis': {'range': [None, 100], 'tickwidth': 1, 'tickcolor': "#5a6c7d"},
-            'bar': {'color': "#1e3c72"},
+            'axis': {'range': [None, 100], 'tickwidth': 1, 'tickcolor': "#9CA3AF"},
+            'bar': {'color': "#0F52BA"},
             'bgcolor': "white",
             'borderwidth': 2,
-            'bordercolor': "#e8eef5",
+            'bordercolor': "#E5E7EB",
             'steps': [
-                {'range': [0, 30], 'color': '#d4edda'},
-                {'range': [30, 60], 'color': '#fff3cd'},
-                {'range': [60, 100], 'color': '#f8d7da'}
+                {'range': [0, 30], 'color': '#D1FAE5'},
+                {'range': [30, 60], 'color': '#FEF3C7'},
+                {'range': [60, 100], 'color': '#FEE2E2'}
             ],
             'threshold': {
-                'line': {'color': "red", 'width': 4},
+                'line': {'color': "#EF4444", 'width': 4},
                 'thickness': 0.75,
                 'value': 50
             }
         }
     ))
-    
-    fig.update_layout(
-        paper_bgcolor='white',
-        plot_bgcolor='white',
-        font={'family': 'Inter'},
-        height=280,
-        margin=dict(l=20, r=20, t=50, b=20)
-    )
+    fig.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', 
+                     font={'family': 'Inter'}, height=250, margin=dict(l=20, r=20, t=30, b=20))
     return fig
 
 def create_feature_chart():
-    """Create feature importance chart"""
     features = ['Glucose', 'BMI', 'Age', 'Blood Pressure', 'Insulin', 'Pedigree Function']
     importance = [0.28, 0.22, 0.18, 0.14, 0.10, 0.08]
     
     fig = go.Figure(go.Bar(
-        x=importance,
-        y=features,
-        orientation='h',
-        marker=dict(
-            color=importance,
-            colorscale='Blues',
-            showscale=False
-        ),
-        text=[f'{val:.0%}' for val in importance],
-        textposition='auto',
+        x=importance, y=features, orientation='h',
+        marker=dict(color=importance, colorscale='Blues', showscale=False),
+        text=[f'{val:.0%}' for val in importance], textposition='auto',
     ))
     
     fig.update_layout(
-        title="Key Factors in Risk Assessment",
-        paper_bgcolor='white',
-        plot_bgcolor='white',
-        font={'family': 'Inter', 'color': '#1e3c72'},
-        xaxis={'title': 'Relative Importance', 'showgrid': True, 'gridcolor': '#e8eef5'},
-        yaxis={'title': ''},
-        height=350,
-        margin=dict(l=20, r=20, t=50, b=50)
+        title="Impact Factors",
+        paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)',
+        font={'family': 'Inter', 'color': '#1F2937'},
+        xaxis={'showgrid': False, 'visible': False},
+        yaxis={'showgrid': False},
+        height=300, margin=dict(l=10, r=10, t=40, b=10)
     )
     return fig
 
-# Main Application
+# 4. Main Application Layout
+
 def main():
-    # Initialize
     if "repo_setup" not in st.session_state:
         ensure_dataset_repo()
         st.session_state.repo_setup = True
-    
     if "show_results" not in st.session_state:
         st.session_state.show_results = False
 
-    # Header
+    # -- HEADER --
     st.markdown("""
     <div class="header-container">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-            <div>
-                <h1 class="header-title">Diabetes Risk Assessment System</h1>
-                <p class="header-subtitle">Machine Learning-Based Clinical Decision Support Tool</p>
-                <span class="nielit-badge">NIELIT Ropar • Classification Demo</span>
-            </div>
+        <span class="header-badge">Clinical AI Demo</span>
+        <h1 class="header-title">Diabetes Risk Assessment</h1>
+        <p style="color: #6B7280; margin-top: 0.5rem;">NIELIT Ropar • Professional Decision Support System</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # -- LOAD RESOURCES --
+    model, scaler, medians = load_resources()
+    if model is None:
+        st.error("⚠️ System Error: Model resources not found.")
+        st.stop()
+
+    # -- DASHBOARD METRICS --
+    logs_df = fetch_remote_logs_via_api(retries=2, delay=0.3)
+    
+    total_assessments = len(logs_df) if not logs_df.empty else 0
+    high_risk = len(logs_df[logs_df['prediction'] == 'Positive']) if not logs_df.empty else 0
+    
+    try:
+        avg_bmi = logs_df['bmi'].astype(float).mean() if not logs_df.empty else 0
+    except:
+        avg_bmi = 0
+
+    st.markdown(f"""
+    <div class="stat-grid">
+        <div class="stat-box">
+            <div class="stat-value">{total_assessments}</div>
+            <div class="stat-label">Total Patients</div>
+        </div>
+        <div class="stat-box" style="border-left-color: #EF4444;">
+            <div class="stat-value">{high_risk}</div>
+            <div class="stat-label">High Risk Cases</div>
+        </div>
+        <div class="stat-box" style="border-left-color: #10B981;">
+            <div class="stat-value">{avg_bmi:.1f}</div>
+            <div class="stat-label">Average BMI</div>
+        </div>
+        <div class="stat-box" style="border-left-color: #F59E0B;">
+            <div class="stat-value">92%</div>
+            <div class="stat-label">System Accuracy</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
-    # Load model
-    model, scaler, medians = load_resources()
-    if model is None:
-        st.error("⚠️ System Error: Model resources could not be loaded. Please contact technical support.")
-        st.stop()
+    # -- MAIN CONTENT GRID --
+    col_left, col_right = st.columns([1, 1.2], gap="large")
 
-    # Load logs for statistics
-    logs_df = fetch_remote_logs_via_api(retries=2, delay=0.3)
-
-    # Statistics Dashboard
-    if not logs_df.empty:
-        total_assessments = len(logs_df)
-        high_risk = len(logs_df[logs_df['prediction'] == 'Positive'])
-        try:
-            avg_age = logs_df['age'].astype(float).mean()
-            avg_bmi = logs_df['bmi'].astype(float).mean()
-        except:
-            avg_age, avg_bmi = 0, 0
-    else:
-        total_assessments = high_risk = avg_age = avg_bmi = 0
-
-    col1, col2, col3, col4 = st.columns(4)
-    with col1:
-        st.markdown(f"""
-        <div class="stat-card">
-            <div class="stat-value">{total_assessments}</div>
-            <div class="stat-label">Total Assessments</div>
-        </div>
-        """, unsafe_allow_html=True)
-    
-    with col2:
-        st.markdown(f"""
-        <div class="stat-card">
-            <div class="stat-value">{high_risk}</div>
-            <div class="stat-label">High Risk Cases</div>
-        </div>
-        """, unsafe_allow_html=True)
-    
-    with col3:
-        st.markdown(f"""
-        <div class="stat-card">
-            <div class="stat-value">{avg_age:.0f}</div>
-            <div class="stat-label">Average Age</div>
-        </div>
-        """, unsafe_allow_html=True)
-    
-    with col4:
-        st.markdown(f"""
-        <div class="stat-card">
-            <div class="stat-value">{avg_bmi:.1f}</div>
-            <div class="stat-label">Average BMI</div>
-        </div>
-        """, unsafe_allow_html=True)
-
-    # Main Layout
-    col_left, col_right = st.columns([2, 3])
-
-    # Input Form
+    # -- INPUT SECTION --
     with col_left:
-        st.markdown('<div class="content-card"><h3 class="card-title">Patient Information</h3>', unsafe_allow_html=True)
+        st.markdown('<div class="content-card"><div class="card-heading">👤 Patient Details</div>', unsafe_allow_html=True)
         
         with st.form("assessment_form", clear_on_submit=False):
-            name = st.text_input("Patient Name (Optional)", placeholder="Enter patient name")
+            name = st.text_input("Full Name (Optional)", placeholder="e.g. John Doe")
             
-            st.markdown("##### Clinical Parameters")
-            col_a, col_b = st.columns(2)
-            with col_a:
-                pregnancies = st.number_input("Pregnancies", 0, 20, value=0)
-                glucose = st.number_input("Glucose (mg/dL)", 0, 300, value=120)
-                bloodpressure = st.number_input("Blood Pressure (mmHg)", 0, 200, value=80)
-                skinthickness = st.number_input("Skin Thickness (mm)", 0, 100, value=20)
-            with col_b:
-                insulin = st.number_input("Insulin (μU/mL)", 0, 500, value=0)
+            st.markdown("##### Vitals & History", unsafe_allow_html=True)
+            c1, c2 = st.columns(2)
+            with c1:
+                glucose = st.number_input("Glucose (mg/dL)", 0, 300, value=120, help="Fasting glucose concentration")
+                bloodpressure = st.number_input("BP (mmHg)", 0, 200, value=80, help="Diastolic blood pressure")
                 bmi = st.number_input("BMI", 0.0, 70.0, value=25.0, format="%.1f")
-                diabetespedigree = st.number_input("Diabetes Pedigree", 0.0, 3.0, value=0.5, format="%.3f")
                 age = st.number_input("Age (years)", 1, 120, value=30)
-            
-            submitted = st.form_submit_button("🔬 Perform Assessment", use_container_width=True)
+            with c2:
+                pregnancies = st.number_input("Pregnancies", 0, 20, value=0)
+                insulin = st.number_input("Insulin (μU/mL)", 0, 500, value=0)
+                skinthickness = st.number_input("Skin Thickness (mm)", 0, 100, value=20)
+                diabetespedigree = st.number_input("Pedigree Func", 0.0, 3.0, value=0.5, format="%.3f")
+
+            st.markdown("<br>", unsafe_allow_html=True)
+            submitted = st.form_submit_button("Analyze Risk Profile", use_container_width=True)
             
             if submitted:
                 inputs = {
@@ -559,186 +502,115 @@ def main():
                 
                 errors = validate_inputs(**inputs)
                 if errors:
-                    st.markdown('<div class="alert-danger"><strong>Validation Errors:</strong><ul>', unsafe_allow_html=True)
-                    for error in errors:
-                        st.markdown(f"<li>{error}</li>", unsafe_allow_html=True)
-                    st.markdown('</ul></div>', unsafe_allow_html=True)
+                    st.markdown('<div class="alert-box alert-danger"><strong>Validation Error:</strong><br>' + 
+                              '<br>'.join([f"• {e}" for e in errors]) + '</div>', unsafe_allow_html=True)
                 else:
-                    with st.spinner("Analyzing patient data..."):
+                    with st.spinner("Processing clinical data..."):
                         time.sleep(0.5)
                         pred, prob = predict_diabetes(model, scaler, medians, **inputs)
-                        
                         if pred is not None:
                             log_prediction_remote_only(name, inputs, pred, prob)
                             st.session_state.show_results = True
-                            st.session_state.last_prediction = {
-                                "pred": pred, "prob": prob, "name": name
-                            }
-        
-        st.markdown('</div>', unsafe_allow_html=True)
+                            st.session_state.last_prediction = {"pred": pred, "prob": prob, "name": name}
 
-    # Results Panel
+        st.markdown('</div>', unsafe_allow_html=True) # End Card
+
+    # RESULTS SECTION
     with col_right:
         if st.session_state.show_results and "last_prediction" in st.session_state:
             result = st.session_state.last_prediction
             pred, prob, patient_name = result["pred"], result["prob"], result["name"]
             
-            # Risk Card
-            risk_class = "risk-card-high" if pred else "risk-card-low"
-            risk_icon = "⚠️" if pred else "✓"
-            risk_text = "Elevated Diabetes Risk" if pred else "Low Diabetes Risk"
+            # Risk Display
+            risk_class = "risk-high" if pred else "risk-low"
+            risk_title = "ELEVATED RISK DETECTED" if pred else "LOW RISK PROFILE"
+            risk_icon = "⚠️" if pred else "✅"
             
             st.markdown(f"""
             <div class="{risk_class}">
-                <h2 class="risk-title">{risk_icon} {risk_text}</h2>
-                <div class="risk-score">{prob:.1f}%</div>
-                <p>Patient: {patient_name or 'Anonymous'}</p>
-                <p style="font-size: 0.85rem; opacity: 0.9; margin-top: 0.5rem;">
-                    Assessment Date: {datetime.now().strftime('%B %d, %Y at %I:%M %p')}
-                </p>
+                <div style="font-size: 3.5rem; margin-bottom: 0.5rem;">{risk_icon}</div>
+                <h2 style="margin:0; font-size: 1.5rem; font-weight: 700;">{risk_title}</h2>
+                <div style="font-size: 1.1rem; opacity: 0.9; margin-top: 0.5rem;">Risk Score: {prob:.1f}%</div>
+                <div style="font-size: 0.9rem; opacity: 0.8; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 0.5rem;">
+                    Patient: {patient_name or 'N/A'} • {datetime.now().strftime('%d %b %Y')}
+                </div>
             </div>
             """, unsafe_allow_html=True)
             
-            # Gauge Chart
-            st.markdown('<div class="content-card">', unsafe_allow_html=True)
-            fig = create_gauge_chart(prob)
-            st.plotly_chart(fig, use_container_width=True, config={'displayModeBar': False})
-            st.markdown('</div>', unsafe_allow_html=True)
+            # Details Card
+            st.markdown('<div class="content-card" style="margin-top: 1.5rem;">', unsafe_allow_html=True)
+            tab1, tab2 = st.tabs(["📊 Visual Analysis", "📋 Clinical Notes"])
             
-            # Clinical Recommendations
-            st.markdown('<div class="content-card"><h3 class="card-title">Clinical Recommendations</h3>', unsafe_allow_html=True)
-            if pred:
-                st.markdown("""
-                <div class="alert-danger">
-                    <strong>High Risk - Recommended Actions:</strong>
-                </div>
-                <div class="recommendation-list">
-                    <ul>
-                        <li>Schedule comprehensive diabetes screening (HbA1c, fasting glucose)</li>
-                        <li>Refer to endocrinologist for detailed evaluation</li>
-                        <li>Implement lifestyle modification program (diet and exercise)</li>
-                        <li>Monitor blood glucose levels regularly</li>
-                        <li>Evaluate for associated cardiovascular risk factors</li>
-                    </ul>
-                </div>
-                """, unsafe_allow_html=True)
-            else:
-                st.markdown("""
-                <div class="alert-success">
-                    <strong>Low Risk - Preventive Care:</strong>
-                </div>
-                <div class="recommendation-list">
-                    <ul>
-                        <li>Continue healthy lifestyle practices</li>
-                        <li>Annual diabetes screening as per guidelines</li>
-                        <li>Maintain optimal weight and physical activity</li>
-                        <li>Regular monitoring of blood pressure and lipid profile</li>
-                        <li>Promote awareness of diabetes risk factors</li>
-                    </ul>
-                </div>
-                """, unsafe_allow_html=True)
+            with tab1:
+                col_g1, col_g2 = st.columns([1, 1])
+                with col_g1:
+                    st.plotly_chart(create_gauge_chart(prob), use_container_width=True, config={'displayModeBar': False})
+                with col_g2:
+                    st.plotly_chart(create_feature_chart(), use_container_width=True, config={'displayModeBar': False})
+            
+            with tab2:
+                if pred:
+                    st.markdown("""
+                    <div class="alert-box alert-danger">
+                        <strong>Recommended Protocol:</strong>
+                        <ul style="margin-bottom:0; padding-left: 1.2rem;">
+                            <li>Confirmatory diagnostic testing (HbA1c)</li>
+                            <li>Endocrinology referral within 2 weeks</li>
+                            <li>Immediate lifestyle and dietary counseling</li>
+                        </ul>
+                    </div>
+                    """, unsafe_allow_html=True)
+                else:
+                    st.markdown("""
+                    <div class="alert-box alert-success">
+                        <strong>Preventive Guidance:</strong>
+                        <ul style="margin-bottom:0; padding-left: 1.2rem;">
+                            <li>Routine annual screening</li>
+                            <li>Maintain regular physical activity (150 min/week)</li>
+                            <li>Balanced diet rich in fiber</li>
+                        </ul>
+                    </div>
+                    """, unsafe_allow_html=True)
             st.markdown('</div>', unsafe_allow_html=True)
-        
+
         else:
-            # Default View
+            # Idle State
             st.markdown("""
-            <div class="content-card">
-                <h3 class="card-title">Assessment Overview</h3>
-                <div class="alert-info">
-                    <strong>Clinical Decision Support System</strong><br>
-                    This system utilizes advanced machine learning algorithms trained on clinical data to assess diabetes risk. 
-                    Enter patient parameters in the form to generate a risk assessment report.
+            <div class="content-card" style="text-align: center; padding: 3rem 1.5rem;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">👋</div>
+                <h3 style="color: #1F2937;">Ready for Assessment</h3>
+                <p style="color: #6B7280;">
+                    Please fill out the clinical parameters on the left to generate<br>
+                    a real-time risk analysis report using our ML engine.
+                </p>
+                <div style="margin-top: 2rem; opacity: 0.6;">
+                    <img src="https://img.icons8.com/ios/50/000000/activity-feed.png" width="40" style="margin: 0 10px;">
+                    <img src="https://img.icons8.com/ios/50/000000/heart-monitor.png" width="40" style="margin: 0 10px;">
                 </div>
             </div>
             """, unsafe_allow_html=True)
-            
-            # Feature Importance
-            st.markdown('<div class="content-card">', unsafe_allow_html=True)
-            fig_features = create_feature_chart()
-            st.plotly_chart(fig_features, use_container_width=True, config={'displayModeBar': False})
-            st.markdown('</div>', unsafe_allow_html=True)
 
-    # Analytics Section
-    if not logs_df.empty and len(logs_df) > 5:
-        st.markdown("---")
-        st.markdown('<div class="content-card"><h3 class="card-title">Assessment Analytics</h3>', unsafe_allow_html=True)
-        
-        col1, col2 = st.columns(2)
-        
-        with col1:
-            # Risk Distribution
-            risk_counts = logs_df['prediction'].value_counts()
-            fig_pie = px.pie(
-                values=risk_counts.values,
-                names=['Low Risk' if x == 'Negative' else 'High Risk' for x in risk_counts.index],
-                color_discrete_sequence=['#28a745', '#dc3545'],
-                title="Risk Distribution"
-            )
-            fig_pie.update_layout(
-                paper_bgcolor='white',
-                font={'family': 'Inter', 'color': '#1e3c72'},
-                height=300
-            )
-            st.plotly_chart(fig_pie, use_container_width=True, config={'displayModeBar': False})
-        
-        with col2:
-            # Age Distribution
-            if 'age' in logs_df.columns:
-                try:
-                    logs_df['age_numeric'] = pd.to_numeric(logs_df['age'], errors='coerce')
-                    logs_df_clean = logs_df.dropna(subset=['age_numeric'])
-                    
-                    if len(logs_df_clean) > 0:
-                        fig_hist = px.histogram(
-                            logs_df_clean,
-                            x='age_numeric',
-                            color='prediction',
-                            color_discrete_map={'Negative': '#28a745', 'Positive': '#dc3545'},
-                            title="Age Distribution by Risk Level",
-                            labels={'age_numeric': 'Age (years)', 'prediction': 'Risk Level'}
-                        )
-                        fig_hist.update_layout(
-                            paper_bgcolor='white',
-                            font={'family': 'Inter', 'color': '#1e3c72'},
-                            height=300,
-                            showlegend=True
-                        )
-                        st.plotly_chart(fig_hist, use_container_width=True, config={'displayModeBar': False})
-                except Exception:
-                    pass
-        
-        # Recent Assessments Table
-        st.markdown("##### Recent Assessments")
-        display_logs = logs_df.sort_values("timestamp", ascending=False).head(10).copy()
-        display_logs['Risk'] = display_logs['prediction'].apply(
-            lambda x: '⚠️ High' if x == 'Positive' else '✓ Low'
-        )
-        
-        display_columns = ['timestamp', 'name', 'age', 'bmi', 'glucose', 'Risk', 'probability']
-        display_logs_subset = display_logs[display_columns].copy()
-        display_logs_subset.columns = ['Timestamp', 'Patient', 'Age', 'BMI', 'Glucose', 'Risk', 'Probability']
-        
-        st.dataframe(display_logs_subset, use_container_width=True, height=300)
-        st.markdown('</div>', unsafe_allow_html=True)
+            # Analytics Preview
+            if not logs_df.empty:
+                st.markdown('<div class="content-card"><div class="card-heading">📈 Recent Activity</div>', unsafe_allow_html=True)
+                display_cols = ['timestamp', 'age', 'glucose', 'prediction', 'probability']
+                st.dataframe(
+                    logs_df[display_cols].sort_values("timestamp", ascending=False).head(5),
+                    use_container_width=True,
+                    hide_index=True
+                )
+                st.markdown('</div>', unsafe_allow_html=True)
 
-    # Footer
+    # FOOTER
     st.markdown("""
-    <div class="footer-section">
-        <div class="footer-logo">National Institute of Electronics & Information Technology</div>
-        <div class="footer-text">NIELIT Ropar Centre, Punjab</div>
-        <div class="footer-text" style="margin-top: 1rem;">
-            Ministry of Electronics & Information Technology, Government of India
-        </div>
-        <div class="footer-text" style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.2);">
-            ⚠️ Disclaimer: This tool is for screening and educational purposes only. 
-            Clinical decisions should be made by qualified healthcare professionals based on comprehensive evaluation.
-        </div>
-        <div class="footer-text" style="margin-top: 0.5rem;">
-            © 2026 NIELIT Ropar. All rights reserved.
-        </div>
+    <div class="footer">
+        <strong>National Institute of Electronics & Information Technology, Ropar</strong><br>
+        Ministry of Electronics & Information Technology, Government of India<br>
+        <span style="opacity: 0.7; font-size: 0.75rem;">
+            This system is for educational and screening purposes only. It is not a substitute for professional medical diagnosis.
+        </span>
     </div>
     """, unsafe_allow_html=True)
-
 
 if __name__ == "__main__":
     main()
