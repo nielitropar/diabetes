@@ -384,7 +384,7 @@ def main():
         st.markdown('<div class="content-card"><h3 style="margin:0 0 1rem 0; font-size:1.1rem; color:#111827;">👤 Patient Details</h3>', unsafe_allow_html=True)
         
         with st.form("assessment_form", clear_on_submit=False):
-            name = st.text_input("Full Name (Optional)", placeholder="e.g. John Doe")
+            name = st.text_input("Full Name (Optional)", placeholder="e.g. Anita Budhiraja")
             st.markdown("<div style='margin-bottom:10px;'></div>", unsafe_allow_html=True)
             
             c1, c2 = st.columns(2)
