@@ -2,6 +2,7 @@
 NIELIT Ropar - Professional Diabetes Risk Assessment System
 Classification Demo - Release v1.0
 Target Dataset: PIMA Indian Diabetes Dataset
+Author: Anita Budhiraja
 """
 
 import os
@@ -20,9 +21,8 @@ import plotly.graph_objects as go
 import plotly.express as px
 from huggingface_hub import HfApi, hf_hub_download, create_repo
 
-# -----------------------------------------------------------------------------
+
 # 1. Page Configuration
-# -----------------------------------------------------------------------------
 
 st.set_page_config(
     page_title="NIELIT Diabetes Assessment v1.0",
@@ -31,9 +31,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# -----------------------------------------------------------------------------
-# 2. CSS Styling (Enterprise Grade & Mobile Responsive)
-# -----------------------------------------------------------------------------
+# 2. CSS Styling (Mobile Responsive)
 
 st.markdown("""
 <style>
@@ -156,9 +154,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# -----------------------------------------------------------------------------
 # 3. Backend Logic (Timezone Aware)
-# -----------------------------------------------------------------------------
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -287,9 +283,7 @@ def log_prediction_remote_only(name: str, inputs: dict, prediction: bool, probab
     except Exception:
         pass
 
-# -----------------------------------------------------------------------------
 # 4. Visualization Components
-# -----------------------------------------------------------------------------
 
 def create_gauge_chart(probability):
     fig = go.Figure(go.Indicator(
@@ -334,10 +328,8 @@ def create_feature_chart():
     )
     return fig
 
-# -----------------------------------------------------------------------------
-# 5. Main Application Logic
-# -----------------------------------------------------------------------------
 
+# 5. Main Application Logic
 def main():
     if "repo_setup" not in st.session_state:
         ensure_dataset_repo()
@@ -507,13 +499,13 @@ def main():
                         },
                         use_container_width=True,
                         hide_index=True,
-                        height=350  # <--- FIXED: Added fixed height to stop shaking loop
+                        height=350  # FIXED: Added fixed height to stop shaking loop
                     )
 
     # Footer
     st.markdown("""
     <div style="text-align:center; padding:2rem; color:#9CA3AF; font-size:0.8rem; border-top:1px solid #E5E7EB; margin-top:2rem;">
-        National Institute of Electronics & Information Technology, Ropar<br>
+        National Institute of Electronics & Information Technology, (Deemed to be University), Ropar<br>
         <span style="opacity:0.8">Screening tool only. Not a medical diagnosis.</span>
     </div>
     """, unsafe_allow_html=True)
