@@ -1,6 +1,6 @@
 """
 NIELIT Ropar - Professional Diabetes Risk Assessment System
-Enterprise-grade medical screening application
+Classification Demo
 """
 
 import os
@@ -465,7 +465,7 @@ def main():
             <div>
                 <h1 class="header-title">Diabetes Risk Assessment System</h1>
                 <p class="header-subtitle">Machine Learning-Based Clinical Decision Support Tool</p>
-                <span class="nielit-badge">NIELIT Ropar • Government of India Initiative</span>
+                <span class="nielit-badge">NIELIT Ropar • Classification Demo</span>
             </div>
         </div>
     </div>
@@ -734,7 +734,7 @@ def main():
             Clinical decisions should be made by qualified healthcare professionals based on comprehensive evaluation.
         </div>
         <div class="footer-text" style="margin-top: 0.5rem;">
-            © 2025 NIELIT Ropar. All rights reserved.
+            © 2026 NIELIT Ropar. All rights reserved.
         </div>
     </div>
     """, unsafe_allow_html=True)
