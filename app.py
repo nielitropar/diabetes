@@ -342,7 +342,7 @@ def main():
     <div class="header-container">
         <span style="background:#0F52BA; color:white; padding:4px 12px; border-radius:20px; font-size:0.75rem; font-weight:600;">CLINICAL AI DEMO v1.0</span>
         <h1 class="header-title" style="margin-top:0.5rem;">Diabetes Risk Assessment</h1>
-        <p style="color: #6B7280; margin: 0.5rem 0 0 0;">NIELIT Ropar • Professional Decision Support System</p>
+        <p style="color: #6B7280; margin: 0.5rem 0 0 0;">NIELIT Ropar • Demo for ML Classification</p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -505,7 +505,7 @@ def main():
     # Footer
     st.markdown("""
     <div style="text-align:center; padding:2rem; color:#9CA3AF; font-size:0.8rem; border-top:1px solid #E5E7EB; margin-top:2rem;">
-        National Institute of Electronics & Information Technology, (Deemed to be University), Ropar<br>
+        National Institute of Electronics & Information Technology, (Deemed to be University), ROPAR<br>
         <span style="opacity:0.8">Screening tool only. Not a medical diagnosis.</span>
     </div>
     """, unsafe_allow_html=True)
